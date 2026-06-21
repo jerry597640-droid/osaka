@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 京阪奈盛夏自由行神級手冊</title>
+    <!-- 引入穩定版 Tailwind CSS 3.4.x CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas & jsPDF 的安全穩定版 CDN 載入 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.41.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-nav { 
+            background: rgba(255, 255, 255, 0.92); 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px); 
+        }
+        /* 隱藏原生滾動條並保留橫向滑動功能 */
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 🌟 核心增強：系統列印專用 A4 向量樣式，100% 避開 iOS 下載限制，免截圖即存高畫質 PDF */
+        @media print {
+            body {
+                background: white !important;
+                color: #1e293b !important;
+            }
+            /* 隱藏整個網頁主體及所有按鈕、選單、導航與彈窗 */
+            #app-container, nav, header, .day-btn, button, #toast-msg, #pdf-preview-modal, #option-select-modal, #taxi-modal, #screenshot-mode-container button {
+                display: none !important;
+                height: 0 !important;
+                overflow: hidden !important;
+            }
+            /* 讓列印容器完全展開、撐滿並呈現出來 */
+            #temp-pdf-render {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                z-index: auto !important;
+                padding: 0 !important;
+                background: white !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-24">
+
+    <!-- 手機端主容器 (居中模擬手機視窗，PC 上顯示也精緻) -->
+    <div id="app-container" class="max-w-md mx-auto bg-white min-h-screen shadow-2xl relative flex flex-col border-x border-slate-100">
+        
+        <!-- 頂部天氣看板與氣象局按鈕 -->
+        <header class="p-4 border-b border-slate-100 sticky top-0 bg-white/95 backdrop-blur-md z-40 shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <h1 class="text-base font-black text-slate-900 flex items-center gap-1">
+                    🗾 2026 京阪奈盛夏神級手冊
+                </h1>
+                <!-- 修正後氣象連結：直達日本氣象廳關西即時雨雲動態雷達，最適合防範午後強降雨 -->
+                <a href="https://www.jma.go.jp/bosai/nowc/#zoom:8/lat:34.6913/lon:135.5013/col:rain" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-sky-50 text-sky-600 px-3 py-1.5 rounded-full font-bold border border-sky-100 flex items-center gap-1 active:scale-95 transition-all">
+                    ⛈️ 關西雨雲即時雷達 ➔
+                </a>
+            </div>
+            
+            <!-- 🌟 氣象觀測站傳送門：點擊個別城市即可直達一週氣象詳細預報 -->
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-100/80 text-center text-[11px]">
+                <a href="https://tenki.jp/forecast/6/30/6200/27100/" target="_blank" rel="noopener noreferrer" class="bg-white/70 hover:bg-white p-1.5 rounded-xl border border-slate-200/50 transition-colors block">
+                    <span class="text-slate-400 block font-bold text-[10px]">大阪市 ➔</span>
+                    <span class="font-black text-slate-800 block mt-0.5">☀️ 33.5°C</span>
+                </a>
+                <a href="https://tenki.jp/forecast/6/29/5910/26100/" target="_blank" rel="noopener noreferrer" class="bg-white/70 hover:bg-white p-1.5 rounded-xl border border-slate-200/50 transition-colors block">
+                    <span class="text-slate-400 block font-bold text-[10px]">京都市 ➔</span>
+                    <span class="font-black text-slate-800 block mt-0.5">☀️ 34.0°C</span>
+                </a>
+                <a href="https://tenki.jp/forecast/6/31/6410/29100/" target="_blank" rel="noopener noreferrer" class="bg-white/70 hover:bg-white p-1.5 rounded-xl border border-slate-200/50 transition-colors block">
+                    <span class="text-slate-400 block font-bold text-[10px]">奈良市 ➔</span>
+                    <span class="font-black text-slate-800 block mt-0.5">☀️ 32.8°C</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- 主畫面切換區 -->
+        <main class="flex-grow p-4">
+            
+            <!-- 橫向滑動天數分頁欄 -->
+            <div class="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-none snap-x">
+                <button onclick="switchDay(1)" class="day-btn snap-center shrink-0 px-5 py-2.5 rounded-2xl text-xs font-black bg-sky-600 text-white shadow-md shadow-sky-100 transition-all active:scale-95" id="btn-day1">Day 1</button>
+                <button onclick="switchDay(2)" class="day-btn snap-center shrink-0 px-5 py-2.5 rounded-2xl text-xs font-black bg-slate-100 text-slate-500 transition-all active:scale-95" id="btn-day2">Day 2</button>
+                <button onclick="switchDay(3)" class="day-btn snap-center shrink-0 px-5 py-2.5 rounded-2xl text-xs font-black bg-slate-100 text-slate-500 transition-all active:scale-95" id="btn-day3">Day 3</button>
+                <button onclick="switchDay(4)" class="day-btn snap-center shrink-0 px-5 py-2.5 rounded-2xl text-xs font-black bg-slate-100 text-slate-500 transition-all active:scale-95" id="btn-day4">Day 4</button>
+                <button onclick="switchDay(5)" class="day-btn snap-center shrink-0 px-5 py-2.5 rounded-2xl text-xs font-black bg-slate-100 text-slate-500 transition-all active:scale-95" id="btn-day5">Day 5</button>
+                <button onclick="switchDay(6)" class="day-btn snap-center shrink-0 px-5 py-2.5 rounded-2xl text-xs font-black bg-slate-100 text-slate-500 transition-all active:scale-95" id="btn-day6">Day 6</button>
+            </div>
+
+            <!-- 控制面板：PDF 下載 & LINE 格式分享 -->
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <button onclick="openOptionModal()" id="pdf-master-btn" class="bg-emerald-600 text-white py-3 px-4 rounded-2xl text-xs font-black shadow-lg shadow-emerald-500/10 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                    📥 匯出今日行程
+                </button>
+                <button onclick="shareTextItinerary()" class="bg-slate-900 text-white py-3 px-4 rounded-2xl text-xs font-black shadow-lg shadow-slate-900/10 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                    🔗 LINE一鍵分享
+                </button>
+            </div>
+
+            <!-- 今日抗暑穿搭大師建議 -->
+            <div class="bg-amber-50/70 border border-amber-100/80 rounded-2xl p-3.5 mb-6 text-[11px] text-amber-900 shadow-sm" id="smart-clothing-card">
+                💡 <span class="font-extrabold text-amber-950">本日抗暑穿搭：</span><span id="clothing-text" class="leading-relaxed">舒適輕便穿搭，建議備妥防曬外套、手持風扇與墨鏡。</span>
+            </div>
+
+            <!-- 時間軸容器 (動態注入) -->
+            <div id="itinerary-timeline" class="relative border-l-2 border-slate-100 ml-2.5 space-y-7 pb-8">
+                <!-- 行程物件將透過 JS 動態注入 -->
+            </div>
+        </main>
+
+        <!-- 獨立全螢幕分頁：防暑打包清單 -->
+        <div id="packing-panel" class="hidden absolute top-[130px] left-0 w-full bg-white p-4 min-h-[calc(100vh-130px)] pb-24 z-20 overflow-y-auto">
+            <h2 class="text-base font-black text-slate-900 mb-4 flex items-center gap-1.5">🎒 盛夏輕量化打包備品</h2>
+            <div class="space-y-3 text-xs text-slate-600">
+                <label class="flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100/60 transition-colors active:bg-slate-100">
+                    <input type="checkbox" class="w-4.5 h-4.5 accent-sky-600 rounded-lg"> 
+                    <div>
+                        <span class="font-black text-slate-800 block">📱 手持掛脖型小風扇</span>
+                        <span class="text-[10px] text-slate-400">夏日京都山坡暴走救命神器，必備雙風扇款式。</span>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100/60 transition-colors active:bg-slate-100">
+                    <input type="checkbox" class="w-4.5 h-4.5 accent-sky-600 rounded-lg"> 
+                    <div>
+                        <span class="font-black text-slate-800 block">🌂 抗超強UV超輕晴雨傘</span>
+                        <span class="text-[10px] text-slate-400">遮擋烈日或防堵午後強烈雷雨。</span>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100/60 transition-colors active:bg-slate-100">
+                    <input type="checkbox" class="w-4.5 h-4.5 accent-sky-600 rounded-lg"> 
+                    <div>
+                        <span class="font-black text-slate-800 block">🧴 物理高防曬乳 & 濕紙巾</span>
+                        <span class="text-[10px] text-slate-400">大汗淋漓時擦拭降溫，隨時補擦防曬。</span>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100/60 transition-colors active:bg-slate-100">
+                    <input type="checkbox" class="w-4.5 h-4.5 accent-sky-600 rounded-lg"> 
+                    <div>
+                        <span class="font-black text-slate-800 block">👟 舒緩透氣運動慢跑鞋</span>
+                        <span class="text-[10px] text-slate-400">應對清水寺、天守閣及心齋橋每日上萬步的暴走需求。</span>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100/60 transition-colors active:bg-slate-100">
+                    <input type="checkbox" class="w-4.5 h-4.5 accent-sky-600 rounded-lg"> 
+                    <div>
+                        <span class="font-black text-slate-800 block">💳 ICOCA / Suica 實體或數位卡</span>
+                        <span class="text-[10px] text-slate-400">搭乘地鐵、京阪、近鐵神級卡，無需排隊購票。</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- 獨立全螢幕分頁：周遊券秘笈 -->
+        <div id="ticket-panel" class="hidden absolute top-[130px] left-0 w-full bg-white p-4 min-h-[calc(100vh-130px)] pb-24 z-20 overflow-y-auto">
+            <h2 class="text-base font-black text-slate-900 mb-4 flex items-center gap-1.5">🎫 大阪周遊券電子版過閘與避雷教學</h2>
+            <div class="space-y-4 text-xs text-slate-700 leading-relaxed">
+                <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl text-rose-950">
+                    <p class="font-extrabold text-[13px] mb-1.5 text-rose-900">⚠️ 避雷鐵則一：不要用感應！</p>
+                    <p>手機電子周遊券「沒有 NFC 感應功能」！<span class="font-black underline">千萬不要去碰 ICOCA 的逼逼感應區</span>，會造成卡片亂扣款或系統卡死。</p>
+                </div>
+
+                <div class="bg-sky-50 border border-sky-100 p-4 rounded-2xl text-sky-950">
+                    <p class="font-extrabold text-[13px] mb-1.5 text-sky-900">💡 正確過鐵路閘門方法：</p>
+                    <p>請走特別設有<span class="font-black text-sky-700">「QR Code 掃描讀取頭」</span>（通常 is 黃色或藍色新型框閘道）的專用閘門，打開手機專用網頁，對準下方掃描口讀取進站。</p>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl text-amber-950">
+                    <p class="font-extrabold text-[13px] mb-1.5 text-amber-900">🏯 周遊券熱門景點兌票教學：</p>
+                    <ul class="list-decimal pl-4 space-y-1 mt-1.5">
+                        <li><span class="font-black">大阪城天守閣</span>：直接去入口處出示 QR 碼掃描，無須再到售票處排長龍。</li>
+                        <li><span class="font-black">大阪城港水上巴士</span>：至乘船售票處窗口，出示手機 QR 碼兌換當天指定船票乘船。</li>
+                        <li><span class="font-black">聖瑪麗亞號與摩天輪</span>：大阪港碼頭窗口出示 QR 碼換取實體搭乘券，請提前安排 30 分鐘卡位。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 獨立全螢幕分頁：民宿大本營 -->
+        <div id="hotel-panel" class="hidden absolute top-[130px] left-0 w-full bg-white p-4 min-h-[calc(100vh-130px)] pb-24 z-20 overflow-y-auto">
+            <h2 class="text-base font-black text-slate-900 mb-4 flex items-center gap-1.5">🏡 民宿「JS暁宅・靜谷」生活指南</h2>
+            <div class="bg-slate-50 border border-slate-100/60 p-4 rounded-2xl space-y-4 text-xs">
+                <div>
+                    <span class="text-slate-400 block mb-0.5">民宿名稱</span>
+                    <span class="font-black text-slate-800 text-sm">JS暁宅・靜谷</span>
+                </div>
+                <hr class="border-slate-200">
+                <div>
+                    <span class="text-slate-400 block mb-0.5">日文地址（計程車專用）</span>
+                    <span class="font-black text-slate-800 text-sm block tracking-wide">〒557-0031 大阪府大阪市西成区鶴見橋1-15-21</span>
+                </div>
+                <hr class="border-slate-200">
+                <div>
+                    <span class="text-slate-400 block mb-0.5">英文地址</span>
+                    <span class="text-slate-600 block">1 Chome-15-21 Tsurumibashi, Nishinari Ward, Osaka, 557-0031, Japan</span>
+                </div>
+                <hr class="border-slate-200">
+                <div class="bg-amber-50 border border-amber-100/60 p-3 rounded-xl text-amber-950">
+                    <span class="font-black block mb-0.5">🔑 入住退房規範</span>
+                    <p>退房時間：每日 11:00 前。回程日 (Day 6) 行李可暫存於民宿房間內，待 11:00 最終整理後，再拉著行李走鶴見橋全遮雨棚商店街，10 分鐘即可直達天下茶屋站搭空港特急，極致舒適、完全不曬太陽。</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <a href="https://www.google.com/maps/search/?api=1&query=%E9%9D%9C%E8%B0%B7+%E5%A4%A7%E9%98%A2%E5%B8%82%E8%A5%BF%E6%88%90%E5%8D%80%E9%B6%B0%E8%A6%8B%E6%A5%8B1-15-21" target="_blank" rel="noopener noreferrer" class="bg-sky-600 text-white py-3 rounded-2xl font-black text-xs text-center flex items-center justify-center gap-1 active:scale-95 transition-all">
+                        🗺️ 地圖導航
+                    </a>
+                    <button onclick="openTaxiModal('靜谷 民宿', '〒557-0031 大阪府大阪市西成区鶴見橋1-15-21', '花園町駅2番出口から徒歩約5分、鶴見橋商店街の中です。')" class="bg-slate-900 text-white py-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1 active:scale-95 transition-all">
+                        🚕 問路大字卡
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 固定底部導航欄 (常駐) -->
+        <nav class="glass-nav border-t border-slate-100 fixed bottom-0 max-w-md w-full grid grid-cols-4 py-3 text-center text-[10px] font-black text-slate-400 z-40 shadow-xl">
+            <button onclick="switchTab('itinerary')" class="text-sky-600 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all" id="tab-itinerary">
+                <span class="text-lg">🗓️</span> 行程指南
+            </button>
+            <button onclick="switchTab('packing')" class="flex flex-col items-center justify-center gap-1 active:scale-95 transition-all" id="tab-packing">
+                <span class="text-lg">🎒</span> 防暑打包
+            </button>
+            <button onclick="switchTab('ticket')" class="flex flex-col items-center justify-center gap-1 active:scale-95 transition-all" id="tab-ticket">
+                <span class="text-lg">🎫</span> 周遊券秘笈
+            </button>
+            <button onclick="switchTab('hotel')" class="flex flex-col items-center justify-center gap-1 active:scale-95 transition-all" id="tab-hotel">
+                <span class="text-lg">🏡</span> 民宿大本營
+            </button>
+        </nav>
+
+        <!-- 全局計程車問路 / 地址複製專用彈窗 Modal -->
+        <div id="taxi-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl relative animate-fade-in">
+                <p class="text-[10px] font-black text-rose-600 mb-2 flex items-center gap-1">📢 請將此畫面直接出示給司機或當地人觀看</p>
+                <h3 class="text-xs text-slate-400 font-bold" id="modal-place-name">景點名稱</h3>
+                
+                <!-- 大字高對比地址展示區 -->
+                <div class="my-4 p-5 bg-slate-900 text-white rounded-2xl text-center break-words select-all">
+                    <p class="text-2xl font-black leading-normal tracking-wide font-mono" id="modal-japanese-address">〒000-0000 大阪府...</p>
+                </div>
+                
+                <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100" id="modal-place-note">📍 備註指引</p>
+                
+                <div class="mt-5 flex gap-2">
+                    <button onclick="copyModalAddress()" class="flex-grow bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-2xl font-black text-xs transition-all active:scale-95">
+                        📋 複製地址
+                    </button>
+                    <button onclick="closeTaxiModal()" class="flex-grow bg-slate-900 text-white py-3 rounded-2xl font-black text-xs transition-all active:scale-95">
+                        我知道了
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 輕量 Toast 彈跳提示框 -->
+        <div id="toast-msg" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-900/90 backdrop-blur-md text-white text-[11px] px-4 py-2.5 rounded-full font-black shadow-lg transition-all opacity-0 pointer-events-none z-50">
+            提示訊息
+        </div>
+
+    </div>
+
+    <!-- 🌟 全螢幕截圖模式專用視窗 (完美自適應 100% 寬度，專為 iPad / 手機截圖設計) -->
+    <div id="screenshot-mode-container" class="hidden min-h-screen bg-slate-950 p-4 pb-24 flex flex-col items-center justify-start overflow-y-auto z-50 relative">
+        <div class="max-w-md w-full bg-white rounded-3xl p-4 shadow-2xl relative">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4 print:hidden">
+                <button onclick="closeScreenshotMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl font-black text-xs transition-all active:scale-95">
+                    ← 返回手冊
+                </button>
+                <span class="text-[11px] text-emerald-600 font-extrabold bg-emerald-50 px-3 py-1.5 rounded-full">
+                    📸 截圖畫面已就緒
+                </span>
+            </div>
+            <p class="text-[10px] text-slate-400 mb-4 text-center leading-relaxed print:hidden">
+                💡 <b>提示：</b>下方票券已自動完美適應您的螢幕寬度！您可以直接進行<b>螢幕截圖</b>保存；<br>或點擊下方呼叫系統列印另存成 PDF。
+            </p>
+            
+            <!-- 動態注入 Travel Pass 風格行程卡 (寬度 100% 自適應手機) -->
+            <div id="screenshot-card-content" class="w-full"></div>
+            
+            <div class="mt-6 flex gap-2 print:hidden">
+                <button onclick="window.print()" class="flex-grow bg-sky-600 text-white py-3.5 rounded-2xl font-black text-xs transition-all active:scale-95 shadow-md shadow-sky-100">
+                    🖨️ 呼叫列印/存成 PDF
+                </button>
+                <button onclick="closeScreenshotMode()" class="flex-grow bg-slate-900 text-white py-3.5 rounded-2xl font-black text-xs transition-all active:scale-95">
+                    關閉並返回
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🌟 匯出選擇彈窗 (PDF、大字截圖、高清晰乘車券圖卡) -->
+    <div id="option-select-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-fade-in">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                    ⚙️ 請選擇匯出方式
+                </h3>
+                <button onclick="closeOptionModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg p-1">✕</button>
+            </div>
+            
+            <div class="space-y-3.5">
+                <!-- 選項 1：截圖模式 -->
+                <button onclick="openScreenshotMode()" class="w-full text-left bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 p-4 rounded-2xl hover:bg-amber-100/50 transition-all active:scale-98 flex items-start gap-3">
+                    <span class="text-2xl mt-0.5">📸</span>
+                    <div>
+                        <span class="font-black text-slate-900 text-xs block">大字截圖模式 (100% 成功首選)</span>
+                        <span class="text-[10px] text-slate-500 block mt-1 leading-relaxed font-medium">
+                            專為 iPad / 手機一鍵排版！開啟後直接在裝置上截圖存檔，出國免上網免流量，在飛機上也能隨時看！
+                        </span>
+                    </div>
+                </button>
+
+                <!-- 選項 2：系統 PDF -->
+                <button onclick="exportAsSystemPDF()" class="w-full text-left bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-100 p-4 rounded-2xl hover:bg-sky-100/50 transition-all active:scale-98 flex items-start gap-3">
+                    <span class="text-2xl mt-0.5">📄</span>
+                    <div>
+                        <span class="font-black text-slate-900 text-xs block">儲存為 PDF 手冊 (向量高品質)</span>
+                        <span class="text-[10px] text-slate-500 block mt-1 leading-relaxed font-medium">
+                            喚醒系統原生列印。在列印設定畫面中點擊分享或「儲存至檔案」，即可另存為文字不失真的向量 PDF！
+                        </span>
+                    </div>
+                </button>
+                
+                <!-- 選項 3：高清圖卡 -->
+                <button onclick="exportAsImageCard()" class="w-full text-left bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 p-4 rounded-2xl hover:bg-emerald-100/50 transition-all active:scale-98 flex items-start gap-3">
+                    <span class="text-2xl mt-0.5">🖼️</span>
+                    <div>
+                        <span class="font-black text-slate-900 text-xs block">生成日系票券圖卡 (儲存到相簿)</span>
+                        <span class="text-[10px] text-slate-500 block mt-1 leading-relaxed font-medium">
+                            利用 Canvas 繪圖引擎將行程繪製成精緻的特急乘車卡。完成後長按圖卡即可加入照片儲存！
+                        </span>
+                    </div>
+                </button>
+            </div>
+            
+            <button onclick="closeOptionModal()" class="w-full mt-4 bg-slate-900 hover:bg-slate-800 text-white py-3.5 rounded-2xl font-black text-xs transition-all active:scale-95">
+                取消
+            </button>
+        </div>
+    </div>
+
+    <!-- 🌟 升級版：行程圖卡預覽與智慧互動縮放 Modal (支援雙指縮放、雙擊縮放、工具列縮放) -->
+    <div id="pdf-preview-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex flex-col justify-center p-4">
+        <div class="max-w-md mx-auto w-full bg-white rounded-3xl p-5 shadow-2xl flex flex-col gap-4 my-auto relative">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                    ✨ 今日行程票券已生成
+                </h3>
+                <button onclick="closePdfPreviewModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg p-1">✕</button>
+            </div>
+            
+            <!-- 🔍 新增：智慧縮放與開啟新分頁工具列 -->
+            <div class="flex items-center justify-between bg-slate-50 p-2 rounded-2xl border border-slate-100 text-xs">
+                <span class="text-[10px] text-slate-500 font-bold">縮放工具：</span>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="adjustPreviewZoom(0.2)" class="bg-white border border-slate-200 px-3 py-1.5 rounded-xl font-bold hover:bg-slate-100 active:scale-90 transition-all text-slate-700">🔍 放大</button>
+                    <button onclick="adjustPreviewZoom(-0.2)" class="bg-white border border-slate-200 px-3 py-1.5 rounded-xl font-bold hover:bg-slate-100 active:scale-90 transition-all text-slate-700">🔍 縮小</button>
+                    <button onclick="resetPreviewImgZoom()" class="bg-white border border-slate-200 px-3 py-1.5 rounded-xl font-bold hover:bg-slate-100 active:scale-90 transition-all text-slate-700">🔄 重設</button>
+                </div>
+                <button onclick="openPreviewImgInNewTab()" class="text-[10px] text-sky-600 font-bold flex items-center gap-0.5 active:scale-95 transition-all">🌐 新分頁開啟</button>
+            </div>
+            
+            <p class="text-[10px] text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-100/60 leading-relaxed font-bold">
+                💡 <b>互動手勢技巧：</b>可用<b>「兩指張開/捏合」</b>在圖卡上直接自由無痛縮放！也可以<b>「快速雙擊圖片」</b>直接兩倍放大，按住可滑動平移觀看。長按可加入照片儲存。
+            </p>
+            
+            <!-- 預覽圖主視角呈現區 (啟用流暢視口，當大於容器寬度時可滑動平移) -->
+            <div id="preview-scroll-container" class="border border-slate-100 rounded-2xl overflow-auto shadow-inner max-h-[45vh] bg-slate-100 p-2 flex justify-start items-start relative scrollbar-none" style="-webkit-overflow-scrolling: touch;">
+                <div id="pdf-preview-img-wrapper" class="w-full h-auto flex justify-center items-start origin-top-left transition-transform duration-200 ease-out">
+                    <!-- 預設 width 100% 自適應容器寬度 -->
+                    <img id="pdf-preview-img" src="" alt="行程預覽圖卡" class="w-full h-auto rounded-lg select-none pointer-events-auto" style="max-width: 100%; transition: width 0.15s ease-out;">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 mt-1">
+                <button onclick="triggerPrintFromPreview()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-3.5 rounded-2xl font-black text-xs transition-all active:scale-95">
+                    🖨️ 呼叫列印/存成 PDF
+                </button>
+                <button onclick="closePdfPreviewModal()" class="bg-slate-900 text-white py-3.5 rounded-2xl font-black text-xs transition-all active:scale-95">
+                    關閉預覽
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🌟 A4 離屏渲染容器：針對 WebKit 行動端強化的繪製優化容器 (寬度維持標準 595px 確保畫質與比例) -->
+    <div id="temp-pdf-render" style="position: fixed; top: 0; left: -9999px; width: 595px; z-index: -50; opacity: 0.01; pointer-events: none; background: white; color: #333; padding: 35px;"></div>
+
+    <script>
+        // 六天完整超細緻行程大資料庫
+        const travelData = {
+            1: {
+                title: "Day 1 (7/1 三) ｜ 落地臨空城閃電血拼 × 難波露營聖地與 Luck:Rack 巡禮",
+                clothing: "🔥 盛夏熱浪警告：體感恐達35°C。建議穿著純白 AIRism T恤（涼感舒適）及透氣短褲，第一天現買現穿！",
+                items: [
+                    { time: "12:00", name: "關西國際機場抵達", type: "flight", addr: "〒549-0001 大阪府泉佐野市泉州空港北1", note: "搭乘星宇航空 JX820 (08:30 桃園起飛)。出關後快速領取行李、領取網卡，並去臨櫃購買 ICOCA。" },
+                    { time: "13:10", name: "Rinku Premium Outlets 臨空城", type: "shop", addr: "〒598-8508 大阪府泉佐野市りんくう往來南3-28", note: "⚡ 限制 1.5 小時極速閃擊！大行李箱建議鎖在臨空城站內置物櫃，若客滿可拉至 Outlet 服務中心提供人工行李寄放服務。" },
+                    { time: "15:35", name: "民宿 JS暁宅・靜谷 Check-in", type: "hotel", addr: "〒557-0031 大阪府大阪市西成区鶴見橋1-15-21", note: "搭乘南海電鐵至天下茶屋站，轉乘地下鐵四橋線1站至花園町站，出站走5分鐘即達。先回房吹冷氣、洗臉補水休息。" },
+                    { time: "17:30", name: "難波 Parks & Luck:Rack 購衣", type: "shop", addr: "〒556-0011 大阪府大阪市浪速区難波中2丁目10-70", note: "朝聖 Alpen Outdoors 露營旗艦店看焚火裝備。同棟 T-terrace 4樓有名牌折扣店 Luck:Rack，可用3-8折狂收潮流神服！" },
+                    { time: "19:00", name: "道頓堀與心齋橋商圈晚餐", type: "food", addr: "〒542-0071 大阪府大阪市中央区道頓堀1丁目", note: "與必拍的跑跑人地標拍照合影，晚餐推薦一蘭拉麵、金龍拉麵或章魚燒街頭小吃。" },
+                    { time: "21:30", name: "🏠 順暢返回民宿大本營", type: "home", addr: "〒557-0031 大阪府大阪市西成区鶴見橋1-15-21", note: "由【難波站】搭乘地下鐵四橋線往住之江公園方向 ➔ 2站直達【花園町站】。由2號出口出站，走鶴見橋大馬路平坦商店街5分鐘回民宿，刷 ICOCA 扣款 ¥190。" }
+                ]
+            },
+            2: {
+                title: "Day 2 (7/2 四) ｜ 大阪周遊券黃金回本路線 × 落日遊船夢幻航班",
+                clothing: "🕶️ 戶外極致暴曬提醒：全日周遊券景點制霸。推薦著防曬長袖輕薄外衫，備妥手持風扇，定時補水防止中暑。",
+                items: [
+                    { time: "08:50", name: "大阪城港碼頭 🎫 搶先換票", type: "ticket", addr: "〒540-0002 大阪府大阪市中央区大阪城2", note: "一抵達先去窗口出示電子周遊券 QR 碼！不要排 10:30 班次，直接兌換當天最早有空位的 Aqua-Liner 水上巴士船票，最安全！" },
+                    { time: "09:10", name: "大阪城天守閣", type: "scene", addr: "〒540-0002 大阪府大阪市中央区大阪城1-1", note: "免排隊買票，直接去檢票口掃電子周遊券 QR 碼登頂，避開大批旅行團。" },
+                    { time: "10:30", name: "Aqua-Liner 水上巴士體驗", type: "ship", addr: "〒540-0002 大阪府大阪市中央区大阪城2", note: "船艙內冷氣超強。原汁原味坐在舒適沙發上遊覽大川運河，完美避開上午烈日暴曬（價值¥1,800，周遊券免費）。" },
+                    { time: "13:00", name: "梅田藍天大廈 空中庭園展望台", type: "scene", addr: "〒531-6039 大阪府大阪市北区大淀中1丁目1-88", note: "💡 防坑關鍵：從東梅田站走葛蘭綠地（Grand Green Osaka）平面無障礙綠色公園廊道至此，步行約15分鐘，確保15:00免費截止前刷進場。" },
+                    { time: "14:00", name: "午餐：Tonkatsu KYK 豬排飯", type: "food", addr: "〒530-0017 大阪府大阪市北区角田町8-47（阪急32番街 28階）", note: "在高空俯瞰梅田一邊享用頂級黑豚里肌豬排 / 腰內肉豬排定食。" },
+                    { time: "15:40", name: "🛳️ Wonder Cruise 碼頭提早報到", type: "ticket", addr: "〒542-0084 大阪府大阪市中央区宗右衛門町", note: "⚠️ 官方嚴格規定：已線上成功預訂 16:10 班次，必須提前 30 分鐘抵達日本橋碼頭窗口出示憑證與周遊券換取實體船票！" },
+                    { time: "16:10", name: "Wonder Cruise 道頓堀遊船", type: "ship", addr: "〒542-0084 大阪府大阪市中央区宗右衛門町", note: "落日黃金航班（航程20分鐘）！夕陽微斜，在河面上迎著風與霓虹跑跑人正面合照，效果無可挑剔（周遊券免費）。" },
+                    { time: "18:00", name: "通天閣登頂 & 新世界串炸晚餐", type: "food", addr: "〒556-0002 大阪府大阪市浪速区恵美須東1丁目18-6", note: "通天閣地下一樓出示周遊券（平日免費玩溜滑梯）。晚餐去「串かつだるま 新世界總本店」體驗正宗大阪串炸。" },
+                    { time: "20:30", name: "🏠 順暢返回民宿大本營", type: "home", addr: "〒557-0031 大阪府大阪市西成区鶴見橋1-15-21", note: "【動物園前站】搭地鐵御堂筋線 ➔ 1站至【大國町站】，下車走到對面月台（3秒平行轉乘，免爬樓梯！）➔ 1站到【花園町站】。持電子周遊券全程免費搭乘。" }
+                ]
+            },
+            3: {
+                title: "Day 3 (7/3 五) ｜ 京都古都暴走一日遊 × 計程車省力救命流",
+                clothing: "👟 骨牌級體能考驗：步數必破 20,000 步！清水寺至二年坂皆為上下斜坡。請穿上最強慢跑鞋，備妥防曬遮陽傘。",
+                items: [
+                    { time: "07:30", name: "大阪出發：大國町平行轉乘大法", type: "metro", addr: "〒556-0015 大阪府大阪市浪速区敷津東3丁目11", note: "花園町站上車，在大國町站走到對面月台直接轉御堂筋線，直達淀屋橋站換乘「京阪電車」特急殺往京都，省去梅田迷宮迷路時間。" },
+                    { time: "08:50", name: "搭計程車直達 📍 清水寺觀光停車場", type: "taxi", addr: "〒605-0862 京都市東山区清水1丁目（清水寺観光駐車場）", note: "💡 救命神招：於京阪電車「祇園四條站」出站直接全團共乘計程車。請司機送您到最高極限的「觀光停車場」，下車走2分鐘直達仁王門售票處，完全跳過 1.5 公里純上坡斜坡，保留腳力！" },
+                    { time: "09:00", name: "清水寺本堂參拜", type: "scene", addr: "〒605-0862 京都府京都市東山区清水1丁目294", note: "清晨古寺人潮較少。漫步清水舞台，驚嘆木造懸空古建築之美。" },
+                    { time: "10:30", name: "三年坂、二年坂 & 八坂神社", type: "scene", addr: "〒605-0073 京都府京都市東山区祇園町北側625", note: "順山坡而下逛京都老街小吃，並順路加入就在旁邊的「八坂神社」拍照打卡，不增加額外交通成本。" },
+                    { time: "11:30", name: "祇園風味午餐與町家咖啡店", type: "food", addr: "〒605-0074 京都府京都市東山区祇園町南側", note: "中午安排走入京都町家咖啡廳，徹底吹冷氣高強度散熱，讓雙腳休息充血，防範盛夏中暑。" },
+                    { time: "14:30", name: "鴨川漫步吹河風", type: "scene", addr: "〒605-0000 京都府京都市東山区大和大路通", note: "午後漫步鴨川畔，感受極具和風的愜意京都，隨後至祇園四條搭京阪電車返回大阪。" },
+                    { time: "17:30", name: "🏠 返回民宿大本營", type: "home", addr: "〒557-0031 大阪府大阪市西成区鶴見橋1-15-21", note: "從京都搭京阪電車回大阪【淀屋橋站】，轉乘地鐵御堂筋線 ➔ 坐到【大國町站】，平行走到對面轉四橋線 ➔ 1站到【花園町站】。" }
+                ]
+            },
+            4: {
+                title: "Day 4 (7/4 六) ｜ 奈良小鹿與木造大佛療癒一日遊",
+                clothing: "🦌 小鹿防蹭防泥污提醒：推薦著大地色系、好洗不怕髒的機能服飾（防小鹿口水），並穿著防滑跑鞋，避免踩到鹿便便。",
+                items: [
+                    { time: "09:00", name: "出發：難波直達近鐵奈良", type: "metro", addr: "〒542-0076 大阪府大阪市中央区難波4丁目1-17", note: "從花園町坐地鐵到難波，轉乘「近鐵奈良線」快速急行，一線直達近鐵奈良站，離景點最近、最省力。" },
+                    { time: "10:00", name: "奈良公園餵鹿體驗", type: "scene", addr: "〒630-8211 奈良県奈良市雑司町", note: "購買鹿仙貝（¥200），享受被貪吃小鹿包圍的特殊樂趣。注意不要將仙貝高舉逗鹿，以防被鹿頂撞。" },
+                    { time: "11:10", name: "東大寺大佛殿", type: "scene", addr: "〒630-8211 奈良県奈良市雑司町406-1", note: "參拜世界最大的木造古建築，以及宏偉無比的盧舍那大佛。" },
+                    { time: "12:30", name: "奈良在地午餐 (志津香釜飯/大佛布丁)", type: "food", addr: "〒630-8213 奈良県奈良市東向中町29", note: "近鐵站周邊品嚐極具特色的釜飯，並在東向商店街大口品嚐香濃的大佛布丁。" },
+                    { time: "13:30", name: "春日大社常夜燈參道", type: "scene", addr: "〒630-8212 奈良県奈良市春日野町160", note: "漫步在長滿青苔的常夜燈石板參道上，感受原始森林環抱的神秘莊嚴氣氛。" },
+                    { time: "14:30", name: "中谷堂搗麻糬秀 & 奈良町老街", type: "food", addr: "〒630-8218 奈良県奈良市橋本町29", note: "順路前往中谷堂觀看極速高速搗麻糬表演，買一顆熱騰騰的艾草紅豆麻糬，隨後漫步江戶風情奈良町古街。" },
+                    { time: "17:00", name: "🏠 返回民宿大本營", type: "home", addr: "〒557-0031 大阪府大阪市西成区鶴見橋1-15-21", note: "【近鐵奈良站】搭近鐵奈良線回【大阪難波站】，轉地鐵四橋線 ➔ 2站直回【花園町站】。2號出口走回「靜谷」民宿。刷 ICOCA 扣近鐵 ¥680 + 地鐵 ¥190。" }
+                ]
+            },
+            5: {
+                title: "Day 5 (7/5 日) ｜ 周遊券二回目超神回本 × 堺筋中央線交通滿分",
+                clothing: "🛳️ 港灣防海風提醒：上午為全室內與小吃。下午聖瑪麗亞號航行海面，建議備好遮陽帽與太陽眼鏡，防止波光反射刺眼。",
+                items: [
+                    { time: "09:00", name: "大阪生活今昔館", type: "scene", addr: "〒530-0041 大阪府大阪市北区天神橋6丁目4-20", note: "一線直達！從天下茶屋站搭地鐵堺筋線13分鐘直達終點天神橋筋六丁目站。全室內冷氣超強（周遊券免費）。" },
+                    { time: "10:30", name: "天神橋筋商店街藥妝血拼", type: "shop", addr: "〒530-0041 大阪府大阪市北区天神橋", note: "全日本最長商店街，此處的藥妝與道地小吃價格是全大阪極致便宜的激戰區！" },
+                    { time: "11:30", name: "午餐：春駒壽司或鰻魚飯", type: "food", addr: "〒530-0041 大阪府大阪市北神橋5丁目5-2", note: "在商店街內享用排隊名店「春駒壽司」超厚切生魚片，或名代宇奈toto超平價炭火鰻魚飯。" },
+                    { time: "12:40", name: "前往大阪港：神級轉乘走法", type: "metro", addr: "〒541-0054 大阪府大阪市中央区南本町2丁目", note: "🚇 交通滿分：從天六搭堺筋線至【堺筋本町站】，下車走到對面月台「平行轉乘中央線」直達【大阪港站】。只換車一次，最省力！" },
+                    { time: "13:10", name: "🚢 聖瑪麗亞號先換票", type: "ticket", addr: "〒552-0022 大阪府大阪市港区海岸通1丁目1-10", note: "一抵達大阪港碼頭，立刻出示電子周遊券 QR 碼換取「15:00 班次」船票。確保黃金位子到手！" },
+                    { time: "13:20", name: "天保山大摩天輪", type: "scene", addr: "〒552-0022 大阪府大阪市港区海岸通1丁目1-10", note: "刷電子周遊券免費搭乘（價值¥900）。建議選擇「全透明全景車廂」，高空俯瞰整個大阪港與明石海峽大橋。" },
+                    { time: "15:00", name: "帆船型觀光船 聖瑪麗亞號", type: "ship", addr: "〒552-0022 大阪府大阪市港区海岸通1丁目1-10", note: "以哥倫布帆船按比例仿製。航程45分鐘，可坐在豪華沙龍冷氣艙內隔著玻璃看港灣，或登甲板迎海風巡航（周遊券免費）。" },
+                    { time: "17:00", name: "新世界商圈元祖串炸晚餐", type: "food", addr: "〒556-0002 大阪府大阪市浪速区恵美須東", note: "從大阪港搭中央線至本町，轉御堂筋線至動物園前站。晚餐在新世界大吃熱騰騰的串炸與生啤酒。" },
+                    { time: "19:30", name: "🏠 返回民宿大本營", type: "home", addr: "〒557-0031 大阪府大阪市西成区鶴見橋1-15-21", note: "【動物園前站】地鐵御堂筋線 ➔ 1站至【大國町站】，平行走到對面轉四橋線 ➔ 1站抵達【花園町站】。2號出口走回「靜谷」民宿。" }
+                ]
+            },
+            6: {
+                title: "Day 6 (7/6 一) ｜ 空手開運朝聖 × 木津市場海鮮大餐 × 完美回程",
+                clothing: "✈️ 開運收尾穿搭：今日完全不拖行李逛街！穿上最寬鬆舒適的服飾與最輕便的鞋子，準備搭星宇航空完美返台。",
+                items: [
+                    { time: "08:30", name: "輕裝空手出門 ⛩️ 難波八阪神社", type: "scene", addr: "〒556-0016 大阪府大阪市浪速区難波中2丁目9-19", note: "💡 超省力神動線：大行李安心鎖在民宿房間內（先不要搬）。空着雙手搭地鐵1站至大國町站，走路7分鐘拜訪12公尺巨型巨獅子殿，開運吞噬厄運！" },
+                    { time: "09:30", name: "木津市場 🍣 大阪廚房極致早餐", type: "food", addr: "〒556-0012 大阪府大阪市浪速区敷津東2丁目2-8", note: "從神社散步過去。在在地人最愛的木津批發市場「魚市食堂」品餚海鮮丼、現剖海膽，或吃三輪壽司、烤鰻魚。" },
+                    { time: "10:30", name: "返回民宿最後打包行李", type: "hotel", addr: "〒557-0031 大阪府大阪市西成区鶴見橋1-15-21", note: "搭地鐵1站折返民宿，進行戰利品、衣服最終壓縮塞入行李箱，化妝休整。" },
+                    { time: "11:00", name: "準時 Check-out 鎖門退房", type: "metro", addr: "〒557-0014 大阪府大阪市西成区天下茶屋3丁目", note: "拉著箱子沿著鶴見橋平坦、全覆蓋有雨棚的商店街悠閒步行10分鐘，直達【天下茶屋站】。完全不曬太陽、不走碎石路！" },
+                    { time: "11:24", name: "天下茶屋站 🚇 南海電鐵直飛機場", type: "flight", addr: "〒557-0014 大阪府大阪市西成区天下茶屋3丁目", note: "搭乘南海線「空港急行」一線直達關西機場。天下茶屋雖是中途站，但11:24班次空位極多，大家100%可以優雅入座放好隨身手提件。" },
+                    { time: "12:06", name: "抵達關西國際機場", type: "flight", addr: "〒549-0001 大阪府泉佐野市泉州空港北1", note: "穩穩提早3小時到達機場大廳，從容辦理星宇航空 JX823 託運（15:10起飛），最後去機場免稅店橫掃伴手禮（白色戀人、ROYCE）。" }
+                ]
+            }
+        };
+
+        let currentDay = 1;
+        let previewZoomScale = 1.0; // 🌟 新增：全域預覽放大比例計數器
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline(currentDay);
+            setupPinchZoom(); // 🌟 綁定捏合手勢縮放監聽
+        });
+
+        // 切換天數分頁
+        function switchDay(day) {
+            currentDay = day;
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-600', 'text-white', 'shadow-md', 'shadow-sky-100');
+                btn.classList.add('bg-slate-100', 'text-slate-500');
+            });
+            const activeBtn = document.getElementById(`btn-day${day}`);
+            activeBtn.classList.remove('bg-slate-100', 'text-slate-500');
+            activeBtn.classList.add('bg-sky-600', 'text-white', 'shadow-md', 'shadow-sky-100');
+            
+            // 強制跳回行程主分頁
+            switchTab('itinerary');
+            renderTimeline(day);
+        }
+
+        // 切換下層 Tab 頁籤
+        function switchTab(tabId) {
+            const panels = ['packing-panel', 'ticket-panel', 'hotel-panel'];
+            panels.forEach(id => document.getElementById(id).classList.add('hidden'));
+            
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('text-sky-600', 'font-black'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.add('text-slate-400'));
+            
+            document.getElementById(`tab-${tabId}`).classList.remove('text-slate-400');
+            document.getElementById(`tab-${tabId}`).classList.add('text-sky-600', 'font-black');
+
+            if (tabId !== 'itinerary') {
+                document.getElementById(`${tabId}-panel`).classList.remove('hidden');
+            }
+        }
+
+        // 渲染行程時間軸
+        function renderTimeline(day) {
+            const container = document.getElementById('itinerary-timeline');
+            const clothingText = document.getElementById('clothing-text');
+            const data = travelData[day];
+            
+            clothingText.innerText = data.clothing;
+            container.innerHTML = '';
+
+            data.items.forEach(item => {
+                let icon = "📍";
+                let bgBadge = "bg-slate-100 text-slate-700";
+                if (item.type === 'flight') { icon = "✈️"; bgBadge = "bg-indigo-50 text-indigo-700 border border-indigo-100"; }
+                else if (item.type === 'shop') { icon = "🛍️"; bgBadge = "bg-pink-50 text-pink-700 border border-pink-100"; }
+                else if (item.type === 'hotel') { icon = "🏨"; bgBadge = "bg-amber-50 text-amber-700 border border-amber-100"; }
+                else if (item.type === 'food') { icon = "🍜"; bgBadge = "bg-orange-50 text-orange-700 border border-orange-100"; }
+                else if (item.type === 'scene') { icon = "🏯"; bgBadge = "bg-emerald-50 text-emerald-700 border border-emerald-100"; }
+                else if (item.type === 'ship') { icon = "🛳️"; bgBadge = "bg-cyan-50 text-cyan-700 border border-cyan-100"; }
+                else if (item.type === 'home') { icon = "🏠"; bgBadge = "bg-rose-50 text-rose-700 border border-rose-100"; }
+                else if (item.type === 'taxi') { icon = "🚕"; bgBadge = "bg-yellow-50 text-yellow-800 border border-yellow-200"; }
+
+                const gMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name + " " + item.addr)}`;
+
+                const card = document.createElement('div');
+                card.className = "relative pl-6";
+                card.innerHTML = `
+                    <!-- 圓點 -->
+                    <span class="absolute -left-[5.5px] top-1.5 bg-white border-2 border-sky-500 rounded-full w-2.5 h-2.5 z-10"></span>
+                    <div class="bg-white border border-slate-100 rounded-2xl p-3.5 shadow-sm space-y-2 transition-all active:border-slate-200">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-mono font-bold text-sky-600 tracking-wider">${item.time}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${bgBadge}">${icon} ${item.name}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            ${item.note}
+                        </p>
+                        <!-- 雙按鈕動作區 -->
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <a href="${gMapUrl}" target="_blank" rel="noopener noreferrer" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 py-2.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 active:scale-95 transition-all">
+                                🗺️ 地圖導航
+                            </a>
+                            <button onclick="openTaxiModal('${item.name}', '${item.addr}', '${item.note}')" class="bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer">
+                                🚕 複製/問路大字
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 開啟計程車大字 Modal
+        function openTaxiModal(name, addr, note) {
+            document.getElementById('modal-place-name').innerText = name;
+            
+            // 針對清水寺等需要極佳日語應答的位置進行字卡話術轉換
+            if (name.includes("清水寺")) {
+                document.getElementById('modal-japanese-address').innerText = "清水寺の観光駐車場までお願いします。";
+            } else {
+                document.getElementById('modal-japanese-address').innerText = addr;
+            }
+            
+            document.getElementById('modal-place-note').innerText = "📍 備註提醒：" + note;
+            document.getElementById('taxi-modal').classList.remove('hidden');
+            
+            // 自動複製地址
+            copyTextToClipboard(addr, false);
+        }
+
+        function closeTaxiModal() {
+            document.getElementById('taxi-modal').classList.add('hidden');
+        }
+
+        // 主動點選大字卡上的複製
+        function copyModalAddress() {
+            const addr = document.getElementById('modal-japanese-address').innerText;
+            copyTextToClipboard(addr, true);
+        }
+
+        // LINE 一鍵分享文字行程格式
+        function shareTextItinerary() {
+            const data = travelData[currentDay];
+            let text = `✨ 2026 京阪奈實戰精選【Day ${currentDay}】✨\n📅 日程主題：${data.title}\n\n`;
+            data.items.forEach(item => {
+                text += `⏰ ${item.time} | ${item.name}\n📍 地址：${item.addr}\n💡 備註：${item.note}\n\n`;
+            });
+            text += `📌 住宿：JS暁宅・靜谷 (大阪市西成區鶴見橋1-15-21)`;
+
+            copyTextToClipboard(text, true, "🔗 當日文字行程已順暢複製！快去 LINE 聊天室貼上分享。");
+        }
+
+        // 安全防護：雙重剪貼簿複製機制 (相容行動端沙盒與 LINE 內建瀏覽器)
+        function copyTextToClipboard(text, showToastAlert = true, successMsg = "📋 內容已成功複製！") {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    if (showToastAlert) showToast(successMsg);
+                }).catch(() => {
+                    fallbackCopy(text, showToastAlert, successMsg);
+                });
+            } else {
+                fallbackCopy(text, showToastAlert, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, showToastAlert, successMsg) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful && showToastAlert) {
+                    showToast(successMsg);
+                }
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // 自定義 Toast
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.innerText = msg;
+            el.classList.remove('opacity-0', 'pointer-events-none');
+            el.classList.add('opacity-100');
+            setTimeout(() => {
+                el.classList.remove('opacity-100');
+                el.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // 控制 A4 行程圖卡預覽 Modal 關閉
+        function closePdfPreviewModal() {
+            document.getElementById('pdf-preview-modal').classList.add('hidden');
+            resetPreviewImgZoom(); // 關閉時順便還原縮放比例
+        }
+
+        // 呼叫虛擬列印存成 PDF 或是實體列印
+        function triggerPrintFromPreview() {
+            const imgData = document.getElementById('pdf-preview-img').src;
+            if (!imgData) return;
+            try {
+                const printWindow = window.open('', '_blank');
+                if (!printWindow) {
+                    showToast("⚠️ 彈窗遭瀏覽器封鎖！請手動長按下方行程圖卡並儲存。");
+                    return;
+                }
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>2026 Osaka Day${currentDay} Itinerary</title>
+                        <style>
+                            body { margin: 0; display: flex; justify-content: center; align-items: center; background: white; }
+                            img { max-width: 100%; max-height: 100vh; object-fit: contain; }
+                            @page { size: auto; margin: 0mm; }
+                        </style>
+                    </head>
+                    <body>
+                        <img src="${imgData}" onload="window.print(); window.close();">
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+            } catch (e) {
+                console.error("Print blocked", e);
+                showToast("⚠️ 系統無法跳出列印，建議直接長按圖卡儲存影像！");
+            }
+        }
+
+        // ==========================================================
+        // 🌟 雙軌優化邏輯 (PDF 列印 與 乘車票券風截圖)
+        // ==========================================================
+
+        // 開啟選擇匯出方式彈窗
+        function openOptionModal() {
+            populateRenderHTML(); // 點擊當下即時生成背景 HTML
+            document.getElementById('option-select-modal').classList.remove('hidden');
+        }
+
+        function closeOptionModal() {
+            document.getElementById('option-select-modal').classList.add('hidden');
+        }
+
+        // 🌟 核心增強：開啟極致自適應大字截圖模式 (iOS / LINE 沙盒 100% 成功、永不切邊跑版)
+        function openScreenshotMode() {
+            closeOptionModal();
+            
+            // 獲取具高度自適應（100%寬度）之乘車券美化排版 HTML，注入到全螢幕截圖容器中
+            const beautyHTML = getBeautyCardHTML(true); // 傳入 true 代表為行動端螢幕比例特製
+            document.getElementById('screenshot-card-content').innerHTML = beautyHTML;
+            
+            // 隱藏主手冊 UI，顯示全螢幕截圖視窗
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('screenshot-mode-container').classList.remove('hidden');
+            
+            // 自動向上平滑捲動，方便用戶優雅截圖
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast("📸 自適應票券已就緒！請直接在手機/平板上進行螢幕截圖儲存！");
+        }
+
+        // 關閉大字截圖模式
+        function closeScreenshotMode() {
+            document.getElementById('screenshot-mode-container').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+        }
+
+        // 軌道 A：極致清晰、避開彈窗攔截的「系統原生 PDF 列印儲存」法
+        function exportAsSystemPDF() {
+            closeOptionModal();
+            showToast("📟 正在喚醒系統列印...預覽畫面中點擊「分享 ➔ 儲存到檔案」即可另存 PDF！");
+            setTimeout(() => {
+                window.print();
+            }, 350);
+        }
+
+        // 軌道 B：高畫質日系票券手稿截圖 (長按 100% 行動端儲存成功，繞過 WebKit 隱藏元素 Bug)
+        function exportAsImageCard() {
+            closeOptionModal();
+            const activeBtn = document.getElementById('pdf-master-btn');
+            
+            activeBtn.innerText = "⏳ 正在繪製圖卡...";
+            activeBtn.style.opacity = "0.6";
+            activeBtn.style.pointerEvents = "none";
+
+            // 設置十秒看門狗超時器，防止手機效能卡死
+            const watchdog = setTimeout(() => {
+                showToast("⚠️ 裝置效能受限，已為您自動還原狀態。請重試一次！");
+                resetPdfButton(activeBtn);
+            }, 10000);
+
+            const isMobileOrTablet = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || 
+                                     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const renderScale = isMobileOrTablet ? 1.25 : 2.0;
+
+            const renderContainer = document.getElementById('temp-pdf-render');
+            
+            // 🌟 解決 WebKit 核心 Bug 關鍵：在 Canvas 繪製期間，將容器暫時挪至可見範圍內，並設定不透明！
+            renderContainer.style.position = 'fixed';
+            renderContainer.style.top = '10px';
+            renderContainer.style.left = '50%';
+            renderContainer.style.transform = 'translateX(-50%)';
+            renderContainer.style.opacity = '1';
+            renderContainer.style.zIndex = '9999';
+            renderContainer.style.boxShadow = '0 25px 50px -12px rgba(0,0,0,0.5)';
+
+            setTimeout(() => {
+                html2canvas(renderContainer, {
+                    scale: renderScale, 
+                    useCORS: false, 
+                    logging: false,
+                    backgroundColor: "#ffffff"
+                }).then(canvas => {
+                    clearTimeout(watchdog); // 繪製成功，解除安全定時器
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.9);
+                    
+                    // 🌟 迅速還原離屏繪製容器樣式，避開使用者視覺干擾
+                    renderContainer.style.position = 'fixed';
+                    renderContainer.style.top = '0';
+                    renderContainer.style.left = '-9999px';
+                    renderContainer.style.transform = 'none';
+                    renderContainer.style.opacity = '0.01';
+                    renderContainer.style.zIndex = '-50';
+                    renderContainer.style.boxShadow = 'none';
+
+                    // 塞入預覽視窗圖片並開啟
+                    const previewImg = document.getElementById('pdf-preview-img');
+                    previewImg.src = imgData;
+                    
+                    // 🌟 初始化縮放顯示
+                    resetPreviewImgZoom();
+                    document.getElementById('pdf-preview-modal').classList.remove('hidden');
+                    
+                    showToast("🎉 行程圖卡繪製完畢！可用手勢縮放或長按儲存！");
+                    resetPdfButton(activeBtn);
+                }).catch(err => {
+                    console.error(err);
+                    clearTimeout(watchdog);
+                    showToast("❌ 圖卡轉換失敗。");
+                    resetPdfButton(activeBtn);
+                });
+            }, 250); // 保留充足繪製緩衝時間
+        }
+
+        // 🌟 核心優化：獲取極致自適應版面的日系票券版面 HTML (解決手機螢幕溢出與擠壓跑版)
+        function getBeautyCardHTML(isFluidMobile = false) {
+            const data = travelData[currentDay];
+            
+            // 當 isFluidMobile 為真，寬度設置為 100% 流動適應手機；若為假 (Canvas 生成)，則限制 A4 黃金寬度 595px
+            const widthStyle = isFluidMobile ? "width: 100%;" : "width: 595px;";
+            const outerBorder = isFluidMobile ? "border: 6px solid #0f172a;" : "border: 10px solid #0f172a;";
+            const outerPadding = isFluidMobile ? "padding: 16px;" : "padding: 25px;";
+            const titleFontSize = isFluidMobile ? "font-size: 17px;" : "font-size: 20px;";
+            const notePadding = isFluidMobile ? "padding: 8px 10px;" : "padding: 10px 12px;";
+
+            let htmlContent = `
+                <div style="font-family: sans-serif; ${outerPadding} color: #1e293b; background: #ffffff; ${outerBorder} border-radius: 20px; box-sizing: border-box; ${widthStyle} max-width: 595px; margin: 0 auto; word-wrap: break-word; word-break: break-all;">
+                    
+                    <!-- 頂部卡票排版 -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 4px double #0f172a; padding-bottom: 12px; margin-bottom: 16px;">
+                        <div>
+                            <span style="font-size: 8px; font-weight: 900; letter-spacing: 2px; color: #94a3b8; display: block; text-transform: uppercase;">JAPAN SPECIAL TRAVEL PASS</span>
+                            <h1 style="${titleFontSize} color: #0f172a; margin: 3px 0 0 0; font-weight: 900; letter-spacing: 0.5px;">
+                                🗾 2026 京阪奈實戰手冊
+                            </h1>
+                        </div>
+                        <div style="text-align: right; shrink: 0;">
+                            <span style="font-size: 12px; font-weight: 900; background: #0f172a; color: #ffffff; padding: 4px 10px; border-radius: 6px; display: inline-block; white-space: nowrap;">
+                                DAY ${currentDay}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 12px; font-weight: 900; color: #0284c7; background: #f0f9ff; padding: 10px 12px; border-radius: 10px; margin: 0 0 14px 0; border-left: 5px solid #0284c7; line-height: 1.4;">
+                        📅 今日主題：${data.title}
+                    </p>
+                    
+                    <div style="margin-bottom: 20px; font-size: 11px; background: #fffbeb; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 10px; color: #78350f; line-height: 1.5;">
+                        <strong>💡 今日穿搭推薦：</strong>${data.clothing}
+                    </div>
+                    
+                    <!-- 乾淨排版時間軸 -->
+                    <div style="position: relative; border-left: 2px solid #e2e8f0; margin-left: 6px; padding-left: 16px;">
+            `;
+
+            data.items.forEach(item => {
+                let icon = "📍";
+                if (item.type === 'flight') icon = "✈️";
+                else if (item.type === 'shop') icon = "🛍️";
+                else if (item.type === 'hotel') icon = "🏨";
+                else if (item.type === 'food') icon = "🍜";
+                else if (item.type === 'scene') icon = "🏯";
+                else if (item.type === 'ship') icon = "🛳️";
+                else if (item.type === 'home') icon = "🏠";
+                else if (item.type === 'taxi') icon = "🚕";
+
+                htmlContent += `
+                    <div style="margin-bottom: 16px; position: relative;">
+                        <!-- 仿車票節點打孔圓點 -->
+                        <span style="position: absolute; left: -21px; top: 4px; width: 8px; height: 8px; background: #ffffff; border: 2.5px solid #0f172a; border-radius: 50%;"></span>
+                        
+                        <!-- 🌟 修正：此處使用 flex-wrap 防止窄螢幕手機徽章文字嚴重擠壓跑版 -->
+                        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; box-sizing: border-box; width: 100%;">
+                            <span style="font-size: 12px; font-weight: 900; color: #0284c7; font-family: monospace; letter-spacing: 0.5px;">[${item.time}]</span>
+                            <span style="font-size: 10px; font-weight: bold; background: #f8fafc; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; color: #334155; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;">
+                                ${icon} ${item.name}
+                            </span>
+                        </div>
+                        <div style="font-size: 10px; color: #64748b; margin-bottom: 4px; font-family: sans-serif; word-break: break-all;">📍 地點：${item.addr}</div>
+                        <div style="font-size: 11px; color: #1e293b; background: #f8fafc; ${notePadding} border-radius: 8px; border: 1px solid #f1f5f9; line-height: 1.45; white-space: pre-wrap; word-break: break-word; box-sizing: border-box; width: 100%;">
+                            ${item.note}
+                        </div>
+                    </div>
+                `;
+            });
+
+            htmlContent += `
+                    </div>
+                    
+                    <!-- 底部資訊與美化條碼 -->
+                    <div style="margin-top: 25px; border-top: 2px dashed #cbd5e1; padding-top: 15px; text-align: center;">
+                        <div style="font-size: 10px; color: #64748b; font-weight: bold; margin-bottom: 8px; word-break: break-all; line-height: 1.4;">
+                            🏡 住宿大本營：JS暁宅・靜谷 (大阪市西成區鶴見橋1-15-21)
+                        </div>
+                        <!-- 仿日本乘車卡裝飾條碼 -->
+                        <div style="letter-spacing: 3px; font-family: monospace; font-size: 9px; color: #94a3b8; display: inline-block; padding: 4px 8px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; max-width: 100%; box-sizing: border-box;">
+                            ||||| | ||||| | || ||||| | |||| Day ${currentDay} PASS
+                        </div>
+                    </div>
+                </div>
+            `;
+            return htmlContent;
+        }
+
+        // 動態重繪離屏容器 (維持標準 A4 解析度以利高畫質輸出)
+        function populateRenderHTML() {
+            const renderContainer = document.getElementById('temp-pdf-render');
+            renderContainer.innerHTML = getBeautyCardHTML(false); // 固定 595px 標準高解析度繪圖
+        }
+
+        // 還原 PDF 按鈕狀態
+        function resetPdfButton(btn) {
+            if (!btn) return;
+            btn.innerText = "📥 匯出今日行程";
+            btn.style.opacity = "1";
+            btn.style.pointerEvents = "auto";
+        }
+
+        // ==========================================================
+        // 🌟 新增：手稿圖卡專屬互動與縮放控制系統 (解決無法縮放痛點)
+        // ==========================================================
+
+        // 1. 按鈕調整縮放比例
+        function adjustPreviewZoom(factor) {
+            previewZoomScale = Math.min(Math.max(0.5, previewZoomScale + factor), 3.0);
+            applyPreviewZoom();
+        }
+
+        // 2. 還原原始比例 (100% 寬度自適應)
+        function resetPreviewImgZoom() {
+            previewZoomScale = 1.0;
+            applyPreviewZoom();
+        }
+
+        // 套用縮放效果至 DOM 節點
+        function applyPreviewZoom() {
+            const img = document.getElementById('pdf-preview-img');
+            const wrapper = document.getElementById('pdf-preview-img-wrapper');
+            if (!img || !wrapper) return;
+
+            if (previewZoomScale === 1.0) {
+                img.style.width = '100%';
+                img.style.maxWidth = '100%';
+                wrapper.style.transform = 'scale(1)';
+                wrapper.style.width = '100%';
+            } else {
+                // 當縮放比例不為 1 時，解除最大寬度限制，讓溢出觸發滾動平移
+                img.style.maxWidth = 'none';
+                img.style.width = (100 * previewZoomScale) + '%';
+                wrapper.style.width = 'auto';
+            }
+        }
+
+        // 3. 在新分頁開啟圖片 (讓 iPadOS / Safari 發揮系統原生圖片檢視功能，100% 支持自由放大)
+        function openPreviewImgInNewTab() {
+            const img = document.getElementById('pdf-preview-img');
+            if (img && img.src) {
+                const newWindow = window.open();
+                if (newWindow) {
+                    newWindow.document.write(`
+                        <html>
+                        <head>
+                            <title>2026 京阪奈實戰 Pass - Day ${currentDay}</title>
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <style>
+                                body { margin: 0; background: #000; display: flex; justify-content: center; align-items: flex-start; padding: 20px; }
+                                img { max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+                            </style>
+                        </head>
+                        <body>
+                            <img src="${img.src}">
+                        </body>
+                        </html>
+                    `);
+                    newWindow.document.close();
+                } else {
+                    showToast("⚠️ 新分頁遭彈出阻擋，請嘗試直接在下方長按圖卡儲存！");
+                }
+            }
+        }
+
+        // 4. 🌟 手勢縮放 (Pinch-to-zoom) 與 雙擊 (Double Tap) 事件監聽
+        function setupPinchZoom() {
+            const img = document.getElementById('pdf-preview-img');
+            const container = document.getElementById('preview-scroll-container');
+            if (!img || !container) return;
+
+            let touchStartDist = 0;
+            let startScaleWidth = 100;
+            let lastTapTime = 0;
+
+            // 雙指觸控手勢
+            img.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    e.preventDefault();
+                    touchStartDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    startScaleWidth = parseFloat(img.style.width) || 100;
+                }
+            }, { passive: false });
+
+            img.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && touchStartDist > 0) {
+                    e.preventDefault();
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const factor = dist / touchStartDist;
+                    let targetWidthPercent = startScaleWidth * factor;
+                    
+                    // 縮放界線限制 50% ~ 300%
+                    targetWidthPercent = Math.min(Math.max(50, targetWidthPercent), 300);
+                    previewZoomScale = targetWidthPercent / 100;
+                    
+                    img.style.maxWidth = 'none';
+                    img.style.width = targetWidthPercent + '%';
+                }
+            }, { passive: false });
+
+            img.addEventListener('touchend', (e) => {
+                if (e.touches.length < 2) {
+                    touchStartDist = 0;
+                }
+
+                // 偵測雙擊手勢 (Double Tap)
+                const now = Date.now();
+                const diff = now - lastTapTime;
+                if (diff < 300 && diff > 0) {
+                    e.preventDefault();
+                    if (previewZoomScale > 1.0) {
+                        resetPreviewImgZoom();
+                        showToast("🔄 已還原為標準大小");
+                    } else {
+                        previewZoomScale = 2.0;
+                        applyPreviewZoom();
+                        showToast("🔍 已雙擊放大至 200%");
+                    }
+                }
+                lastTapTime = now;
+            });
+        }
+    </script>
+</body>
+</html>
